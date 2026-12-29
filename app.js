@@ -24,7 +24,9 @@ function home(){const n=weekCount(),a=S.active;
 function koerper(){const d=S.body.at(-1),p=PARTS[metric];
  const form=bodyEdit?`<section>${PARTS.flatMap(p=>p[2].map((k,i)=>`<div class="row"><span>${label(p,i)} (${p[1]})</span><input class="m" data-k="${k}" inputmode="decimal" value="${esc(latest(k))}"></div>`)).join('')}${btn('Werte speichern','saveBody()','p w')}${btn('Abbrechen','bodyEdit=false;render()','w')}</section>`
  :`<section>${PARTS.flatMap(p=>p[2].map((k,i)=>`<div class="row"><span>${label(p,i)}</span><b class="val">${latest(k)?esc(latest(k))+' '+p[1]:'–'}</b></div>`)).join('')}<p class="mut">${d?'Stand '+day(d.date):'Noch keine Werte'}</p>${btn('Daten aktualisieren','bodyEdit=true;render()','p w')}</section>`;
- return `<h1>Körperdaten</h1>${form}<h2>Entwicklung</h2><section><select class="w" onchange="metric=+this.value;render()">${PARTS.map((x,i)=>`<option value="${i}" ${i==metric?'selected':''}>${x[0]} (${x[1]})</option>`).join('')}</select>${chart(p)}</section>`}
+ return `<h1>Körperdaten</h1>${form}<h2>Entwicklung</h2><section><select class="w" onchange="metric=+this.value;render()">${PARTS.map((x,i)=>`<option value="${i}" ${i==metric?'selected':''}>${x[0]} (${x[1]})</option>`).join('')}</select>${chart(p)}</section>
+ ${S.body.length?`<h2>Einträge</h2><section>${S.body.map((b,i)=>`<div class="row"><span>${day(b.date)}${vals(b).gew?', '+esc(vals(b).gew)+' kg':''}</span>${btn('Löschen',`delBody(${i})`,'s del')}</div>`).reverse().join('')}</section>`:''}`}
+function delBody(i){if(confirm('Diesen Eintrag löschen?')){S.body.splice(i,1);save();render()}}
 function chart(p){const series=p[2].map(k=>S.body.map(b=>({t:b.date,y:parseFloat(String(vals(b)[k]||'').replace(',','.'))})).filter(q=>q.y>0));
  const all=series.flat();if(!all.length)return '<p class="mut">Speichere Werte, dann erscheint hier der Verlauf.</p>';
  const t0=Math.min(...all.map(q=>q.t)),t1=Math.max(...all.map(q=>q.t)),lo=Math.min(...all.map(q=>q.y)),hi=Math.max(...all.map(q=>q.y));
