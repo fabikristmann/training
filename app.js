@@ -1,10 +1,6 @@
 const KEY='trainingsbuch', $=s=>document.querySelector(s), app=$('#app');
 const ex=a=>a.map(([name,sets,target])=>({name,sets,target}));
-const DEFAULT=[
-{name:'Push',ex:ex([['Liegestütze',4,'8-15'],['Schulterdrücken Kurzhantel',4,'8-12'],['Floor Press Kurzhantel',3,'10-12'],['Pike Push-ups',3,'6-10'],['Seitheben',3,'12-15'],['Trizepsdrücken über Kopf',3,'10-12']])},
-{name:'Pull',ex:ex([['Klimmzüge',4,'6-10'],['Einarmiges Rudern (je Seite)',4,'8-12'],['Chin-ups (Klimmzug im Untergriff)',3,'6-10'],['Reverse Flys',3,'12-15'],['Hammer Curls',3,'10-12'],['Dead Hang',3,'30s']])},
-{name:'Ganzkörper',ex:ex([['Goblet Squat',4,'10-12'],['Klimmzüge',3,'6-10'],['Liegestütze',3,'8-15'],['Rumänisches Kreuzheben',3,'10-12'],['Ausfallschritte (je Bein)',3,'8-10'],['Kurzhantel-Thrusters',3,'8-12']])},
-{name:'Bauch',ex:ex([['Hängendes Knieheben',3,'8-12'],['Plank',3,'45s'],['Russian Twist',3,'12-16'],['Dead Bug',3,'10-12'],['Hollow Hold',3,'30s'],['Side Plank (je Seite)',3,'30s'],['Reverse Crunch',3,'12-15']])}];
+const DEFAULT=[{name:'Push',ex:ex([['Liegestütze',4,'8-15'],['Kniebeugen Kurzhantel',4,'10-12'],['Schulterdrücken Kurzhantel',3,'8-12'],['Floor Press Kurzhantel',3,'10-12'],['Pike Push-ups',3,'6-10'],['Seitheben',3,'12-15'],['Trizepsdrücken über Kopf',2,'10-12']])},{name:'Pull',ex:ex([['Klimmzüge',4,'6-10'],['Einbeiniges rumänisches Kreuzheben (je Bein)',3,'8-12'],['Einarmiges Rudern (je Seite)',3,'8-12'],['Beinbeuger-Curls mit Band',3,'12-15'],['Chin-ups (Klimmzug im Untergriff)',2,'6-10'],['Reverse Flys',2,'12-15'],['Bizeps-Curls',2,'10-12'],['Dead Hang',2,'30s']])},{name:'Ganzkörper',ex:ex([['Kniebeugen Kurzhantel',3,'10-12'],['Klimmzüge',3,'6-10'],['Liegestütze',3,'8-15'],['Einbeiniges rumänisches Kreuzheben (je Bein)',3,'8-12'],['Schulterdrücken Kurzhantel',3,'8-12'],['Einarmiges Rudern (je Seite)',3,'8-12']])},{name:'Bauch',ex:ex([['Hängendes Knieheben',3,'8-12'],['Plank',3,'45s'],['Russian Twist',3,'12-16'],['Dead Bug',3,'10-12'],['Hollow Hold',3,'30s'],['Side Plank (1 Satz = links + rechts)',3,'30s'],['Reverse Crunch',3,'12-15']])}];
 const BANDS=['Ohne Band','Lila (wenig)','Grün (mittel)','Blau (viel)'];
 let bodyEdit=false,metric=0,month=new Date(),sel=new Date().toDateString(),editH=null;
 let S={plans:DEFAULT,history:[],body:[],active:null}, view='home', edit=0, lock, buzzed;
@@ -72,7 +68,7 @@ function live(){
  <div class="timer" id="box"><div class="big" id="rest">0:00</div><span id="hint">Pause</span></div>
  <div class="row">${btn('−','kg(-1)','s')}<input id="kg" inputmode="decimal" value="${prev?.kg||0}" aria-label="Gewicht in kg"><span class="s">kg</span>${btn('+','kg(1)','s')}</div>
  ${/klimm|chin/i.test(e.name)?`<select id="band" class="w">${BANDS.map(b=>`<option ${prev?.band==b?'selected':''}>${b}</option>`).join('')}</select>`:''}
- ${t?'':`<div class="grid">${Array.from({length:11},(_,i)=>btn(i+6,`log(${i+6})`)).join('')}</div>`}
+ ${t?'':`<div class="grid">${Array.from({length:12},(_,i)=>btn(i+5,`log(${i+5})`)).join('')}</div>`}
  <div class="row"><input id="own" type="number" min="1" placeholder="${t?'Sekunden':'Andere Anzahl'}" value="${t?parseInt(e.target):''}">${btn('Satz speichern',"log(+$('#own').value)",t?'p':'')}</div>
  <div class="row">${btn('Rückgängig','undo()')}${btn('Satz skippen','skip()')}${btn('Übung skippen','next()')}</div>`}
 const kg=d=>{const i=$('#kg');i.value=Math.max(0,(parseFloat(i.value.replace(',','.'))||0)+d)};
@@ -93,4 +89,6 @@ function tick(){const a=S.active;if(view!='live'||!a||a.paused)return;const ms=a
 function render(){if(view=='live'&&!S.active)view='home';app.innerHTML={home,plans,kalender,koerper,live}[view]();
  $('nav').hidden=view=='live';$('nav').innerHTML=[['home','Home'],['plans','Pläne'],['kalender','Kalender'],['koerper','Körperdaten']].map(([v,t])=>btn(t,`go('${v}')`,v==view?'p':'')).join('');tick();wake()}
 setInterval(tick,500);document.addEventListener('visibilitychange',wake);
-navigator.serviceWorker?.register('sw.js');navigator.storage?.persist?.();render();
+navigator.serviceWorker?.register('sw.js');navigator.storage?.persist?.();
+if(S.ver!=2){S.plans=[...structuredClone(DEFAULT),...S.plans.filter(p=>!DEFAULT.some(d=>d.name==p.name))];S.ver=2;save()}
+render();
